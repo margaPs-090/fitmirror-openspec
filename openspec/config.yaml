@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  FitMirror AI: recomendador de tallas. FastAPI + PostgreSQL + HTML/CSS/JS sin framework, con Docker Compose.
+  Lee AGENTS.md. Escribe los artefactos y la interfaz en español (conserva las palabras clave de OpenSpec en inglés).
+
+rules:
+  proposal:
+    - Indica qué queda fuera de alcance
+  design:
+    - Define el contrato de la API afectado
+  tasks:
+    - Marca cada tarea con [backend], [frontend] o [revisor]
+
+operations:
+  apply:
+    guidance:
+      - Modifica solo lo necesario y marca cada tarea al terminarla
+  archive:
+    guidance:
+      - Archiva solo cambios verificados y actualiza README.md y AGENTS.md

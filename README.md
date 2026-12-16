@@ -1,6 +1,6 @@
 # FitMirror AI · «Tu talla, en tu mejor versión»
 
-Aplicación web de **FitMirror AI**, empresa tecnológica (cliente ficticio de una asignatura) que desarrolla y comercializa un motor de IA para el **tallaje y la recomendación personalizada de ropa**. La empresa no fabrica ni vende ropa: ofrece a las tiendas online la tecnología para recomendar a cada cliente la talla que mejor le queda a partir de sus medidas corporales.
+Aplicación web de **FitMirror AI**, empresa tecnológica que desarrolla y comercializa un motor de IA para el **tallaje y la recomendación personalizada de ropa**. La empresa no fabrica ni vende ropa: ofrece a las tiendas online la tecnología para recomendar a cada cliente la talla que mejor le queda a partir de sus medidas corporales.
 
 La aplicación incluye:
 

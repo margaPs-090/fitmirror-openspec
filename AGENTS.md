@@ -2,6 +2,27 @@
 
 FitMirror AI — demo app for a fictional class client: FastAPI + PostgreSQL + static HTML/CSS/JS behind Nginx, run entirely with Docker Compose. There is no frontend build step or package manager, and no automated tests, lint, or typecheck.
 
+## Objetivos
+- Recomendar la talla que mejor queda en cada tienda según las medidas del usuario.
+- Reducir devoluciones y ofrecer una API que las tiendas puedan integrar.
+
+## Estructura de directorios
+- `backend/app/` API y lógica; `frontend/` interfaz; `database/` esquema.
+- `openspec/` specs y cambios; `.opencode/` agentes, skills y plugins; `capturas/` evidencias.
+
+## Convenciones
+- Python: PEP 8, snake_case, tipos en las funciones. JavaScript: camelCase, sin dependencias.
+- Commits breves en español. Una rama `feature/<nombre>` por funcionalidad.
+
+## Diseño y seguridad
+- Marca morado y azul oscuro, responsive y accesible (skills `fitmirror-marca` y `web-designer`).
+- Validar entradas con Pydantic, escapar texto en el navegador y no subir secretos.
+
+## Instrucciones para los agentes
+- Todo cambio sigue OpenSpec: explorar, proponer, implementar, verificar y archivar.
+- El orquestador delega; cada agente carga sus skills e informa de cuáles ha usado.
+- Actualizar README.md y este archivo al archivar un cambio.
+
 ## Run & verify
 
 - `docker compose up --build` — start everything.
