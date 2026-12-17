@@ -13,6 +13,15 @@
   --borde:#E3E1F1;
   --exito:#0C7A5F;
   --error:#C0183F;
+  --ajuste-justo-fondo:#FFE3EA;
+  --ajuste-justo-texto:#7A1430;
+  --ajuste-justo-borde:#F2AFC2;
+  --ajuste-bien-fondo:#DDF6EC;
+  --ajuste-bien-texto:#0A5C47;
+  --ajuste-bien-borde:#9FDCC8;
+  --ajuste-holgado-fondo:#DCEBFF;
+  --ajuste-holgado-texto:#123E7A;
+  --ajuste-holgado-borde:#AFCBFA;
   --radio:18px;
   --sombra:0 20px 50px -30px rgba(16,26,63,.35);
   --fuente:"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
@@ -158,6 +167,15 @@ input.solo-lectura{background:var(--fondo);color:var(--texto-suave);cursor:not-a
 .resultado-card__medidas{position:relative;display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
 .chip-medida{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);color:#EDEBFF;font-size:.78rem;padding:.35rem .65rem;border-radius:10px}
 .chip-medida b{color:#fff}
+.resultado-card__explicacion{position:relative;flex:1 1 100%;margin:.25rem 0 0;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.16)}
+.resultado-card__explicacion-titulo{margin:0 0 .6rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#CFC9F2}
+.resultado-card__explicacion-chips{display:flex;flex-wrap:wrap;gap:.55rem}
+.indicador-ajuste{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .35rem;padding:.45rem .75rem;border-radius:999px;border:1.5px solid transparent;font-size:.8rem;line-height:1.35;font-weight:700}
+.indicador-ajuste b{font-weight:800}
+.indicador-ajuste__detalle{font-weight:600;opacity:.95}
+.indicador-ajuste--justo{background:var(--ajuste-justo-fondo);color:var(--ajuste-justo-texto);border-color:var(--ajuste-justo-borde)}
+.indicador-ajuste--bien{background:var(--ajuste-bien-fondo);color:var(--ajuste-bien-texto);border-color:var(--ajuste-bien-borde)}
+.indicador-ajuste--holgado{background:var(--ajuste-holgado-fondo);color:var(--ajuste-holgado-texto);border-color:var(--ajuste-holgado-borde)}
 .resultado-card__fecha{position:relative;margin:0;font-size:.75rem;color:#A9A4D9}
 .nota-omitidas{font-size:.85rem;color:var(--texto-suave);background:var(--superficie);border:1px dashed var(--borde);border-radius:12px;padding:.8rem 1rem;margin:0}
 .resultados .nota-omitidas{grid-column:1/-1}

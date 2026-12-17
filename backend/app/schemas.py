@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 Plan = Literal["basico", "pro", "enterprise"]
 Ajuste = Literal["ajustado", "regular", "holgado"]
+EstadoPrenda = Literal["justo", "bien", "holgado"]
 EMAIL = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 
 
@@ -80,6 +81,23 @@ class TablaTallaOut(BaseModel):
     cadera_max: float
 
 
+class DimensionExplicacionOut(BaseModel):
+    """Comparación de una medida ajustada con el rango de la talla elegida."""
+
+    estado: EstadoPrenda
+    medida_cm: float
+    min_cm: float
+    max_cm: float
+
+
+class ExplicacionTallaOut(BaseModel):
+    """Explicación estructurada de la talla recomendada por eje corporal."""
+
+    pecho: DimensionExplicacionOut
+    cintura: DimensionExplicacionOut
+    cadera: DimensionExplicacionOut
+
+
 class RecomendacionIn(BaseModel):
     tienda_id: Optional[int] = Field(None, ge=1)
     ajuste: Optional[Ajuste] = None
@@ -105,6 +123,7 @@ class RecomendacionOut(BaseModel):
     creado_en: datetime
     tienda: TiendaMiniOut
     detalle: str = ""
+    explicacion: Optional[ExplicacionTallaOut] = None
 
 
 class RecomendacionesLoteOut(BaseModel):

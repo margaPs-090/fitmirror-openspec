@@ -88,7 +88,9 @@ def _guardar(db: Session) -> None:
 
 
 def _salida_recomendacion(
-    rec: models.Recomendacion, detalle: str = ""
+    rec: models.Recomendacion,
+    detalle: str = "",
+    explicacion: dict[str, dict[str, float | str]] | None = None,
 ) -> schemas.RecomendacionOut:
     return schemas.RecomendacionOut(
         id=rec.id,
@@ -103,6 +105,7 @@ def _salida_recomendacion(
         creado_en=rec.creado_en,
         tienda=schemas.TiendaMiniOut.model_validate(rec.tienda),
         detalle=detalle,
+        explicacion=explicacion,
     )
 
 
@@ -253,7 +256,7 @@ def crear_recomendaciones(
         if not tiendas:
             raise HTTPException(409, "No hay tiendas activas para recomendar.")
 
-    creadas: list[tuple[models.Recomendacion, str]] = []
+    creadas: list[tuple[models.Recomendacion, str, dict[str, dict[str, float | str]]]] = []
     omitidas: list[schemas.OmisionOut] = []
 
     for tienda in tiendas:
@@ -293,7 +296,7 @@ def crear_recomendaciones(
             confianza=resultado.confianza,
         )
         db.add(recomendacion)
-        creadas.append((recomendacion, resultado.detalle))
+        creadas.append((recomendacion, resultado.detalle, resultado.explicacion))
 
     if not creadas:
         raise HTTPException(409, "Ninguna tienda tiene tabla de tallas disponible.")
@@ -301,9 +304,9 @@ def crear_recomendaciones(
     db.commit()
 
     salida = []
-    for recomendacion, detalle in creadas:
+    for recomendacion, detalle, explicacion in creadas:
         db.refresh(recomendacion)
-        salida.append(_salida_recomendacion(recomendacion, detalle))
+        salida.append(_salida_recomendacion(recomendacion, detalle, explicacion))
 
     return schemas.RecomendacionesLoteOut(recomendaciones=salida, omitidas=omitidas)
 
