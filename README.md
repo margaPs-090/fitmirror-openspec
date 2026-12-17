@@ -84,7 +84,7 @@ Si el puerto 8080 u 8000 están ocupados, cambia `FRONTEND_PORT` o `BACKEND_PORT
 
 1. Entra en **Mi perfil** e introduce tu nombre, email y medidas. El email identifica el perfil en el navegador; no hay contraseña ni autenticación.
 2. Ve a **Recomendador**, elige una tienda y el ajuste, o pulsa **Recomendar en todas**.
-3. Consulta el resultado: talla recomendada, tienda, ajuste y confianza.
+3. Consulta el resultado: talla recomendada, tienda, ajuste y confianza, con una explicación por zona (pecho, cintura y cadera) que indica con texto y color si la prenda queda justa, bien u holgada.
 4. Revisa el **Historial** para ver todas tus recomendaciones guardadas y, si lo necesitas, descárgalo en CSV.
 5. En **Tiendas** puedes mantener el CRUD de tiendas cliente que integran FitMirror AI.
 

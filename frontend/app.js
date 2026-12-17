@@ -338,6 +338,38 @@ async function pedirRecomendacion(tiendaId) {
   }
 }
 
+const ETIQUETAS_ESTADO = { justo: "Justa", bien: "Bien", holgado: "Holgada" };
+const EJES_EXPLICACION = [
+  ["pecho", "Pecho"],
+  ["cintura", "Cintura"],
+  ["cadera", "Cadera"],
+];
+
+function pintarExplicacion(explicacion) {
+  if (!explicacion || typeof explicacion !== "object") return "";
+  const chips = EJES_EXPLICACION.map(([clave, nombre]) => {
+    const eje = explicacion[clave];
+    if (!eje || typeof eje !== "object") return "";
+    const estado = String(eje.estado || "");
+    const etiqueta = ETIQUETAS_ESTADO[estado];
+    if (!etiqueta) return "";
+    const medida = formatearMedida(eje.medida_cm);
+    const minimo = formatearMedida(eje.min_cm);
+    const maximo = formatearMedida(eje.max_cm);
+    const claseEstado = `indicador-ajuste--${esc(estado)}`;
+    return `<span class="indicador-ajuste ${claseEstado}">` +
+      `<b class="indicador-ajuste__eje">${esc(nombre)}</b>` +
+      `<span class="indicador-ajuste__estado">${esc(etiqueta)}</span>` +
+      `<span class="indicador-ajuste__detalle">(${medida} cm · rango ${minimo}–${maximo} cm)</span>` +
+      `</span>`;
+  }).filter(Boolean);
+  if (!chips.length) return "";
+  return `<div class="resultado-card__explicacion" aria-label="Cómo te queda esta talla">` +
+    `<p class="resultado-card__explicacion-titulo">Cómo te queda esta talla</p>` +
+    `<div class="resultado-card__explicacion-chips">${chips.join("")}</div>` +
+    `</div>`;
+}
+
 function pintarResultados(datos) {
   const contenedor = $("#resultados");
   const recomendaciones = datos.recomendaciones || [];
@@ -356,6 +388,7 @@ function pintarResultados(datos) {
       ]
         .map(([nombre, valor]) => `<span class="chip-medida"><b>${nombre}</b> ${formatearMedida(valor)} cm</span>`)
         .join("");
+      const explicacion = pintarExplicacion(rec.explicacion);
       return `<article class="resultado-card">
         <div class="resultado-card__cabecera">
           <div>
@@ -368,7 +401,10 @@ function pintarResultados(datos) {
           </div>
         </div>
         <p class="resultado-card__detalle">${esc(rec.detalle || "Recomendación guardada en tu historial.")}</p>
-        <div class="resultado-card__medidas">${medidas}</div>
+        <div class="resultado-card__medidas">
+          ${medidas}
+          ${explicacion}
+        </div>
         <p class="resultado-card__fecha">${formatearFecha(rec.creado_en)}</p>
       </article>`;
     })

@@ -17,6 +17,7 @@ class ResultadoTallaje:
     tabla: models.TablaTalla
     confianza: float
     detalle: str
+    explicacion: dict[str, dict[str, float | str]]
 
     @property
     def talla(self) -> str:
@@ -40,6 +41,27 @@ def _texto_dimension(nombre: str, valor: float, minimo: float, maximo: float) ->
     if valor > maximo:
         return f"{nombre} {valor:.0f} cm por encima del rango {minimo:.0f}-{maximo:.0f} cm"
     return f"{nombre} {valor:.0f} cm dentro del rango {minimo:.0f}-{maximo:.0f} cm"
+
+
+def _clasificar_dimension(valor: float, minimo: float, maximo: float) -> str:
+    """Clasifica cómo queda la prenda en un eje usando la medida ya ajustada."""
+    if valor > maximo:
+        return "justo"
+    if valor < minimo:
+        return "holgado"
+    return "bien"
+
+
+def _explicar_dimension(
+    valor: float, minimo: float, maximo: float
+) -> dict[str, float | str]:
+    """Devuelve la comparación estructurada de un eje con su rango."""
+    return {
+        "estado": _clasificar_dimension(valor, minimo, maximo),
+        "medida_cm": float(valor),
+        "min_cm": float(minimo),
+        "max_cm": float(maximo),
+    }
 
 
 def recomendar_talla(
@@ -111,6 +133,22 @@ def recomendar_talla(
         f"{float(altura_cm):.0f} cm. " + "; ".join(detalles) + "."
     )
 
+    # La explicación reutiliza las mismas medidas ajustadas y el rango elegido.
+    explicacion = {
+        "pecho": _explicar_dimension(
+            medidas["pecho"], float(elegida.pecho_min), float(elegida.pecho_max)
+        ),
+        "cintura": _explicar_dimension(
+            medidas["cintura"], float(elegida.cintura_min), float(elegida.cintura_max)
+        ),
+        "cadera": _explicar_dimension(
+            medidas["cadera"], float(elegida.cadera_min), float(elegida.cadera_max)
+        ),
+    }
+
     return ResultadoTallaje(
-        tabla=elegida, confianza=round(confianza, 2), detalle=detalle
+        tabla=elegida,
+        confianza=round(confianza, 2),
+        detalle=detalle,
+        explicacion=explicacion,
     )
