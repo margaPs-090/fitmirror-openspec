@@ -6,6 +6,18 @@ const esc = (valor) =>
 const CLAVE_USUARIO = "fitmirror_usuario_id";
 const PLANES = { basico: "Básico", pro: "Pro", enterprise: "Enterprise" };
 const AJUSTES = { ajustado: "Ajustado", regular: "Regular", holgado: "Holgado" };
+const CSV_CABECERAS = [
+  "Fecha",
+  "Tienda",
+  "Sector",
+  "Talla",
+  "Ajuste",
+  "Altura (cm)",
+  "Pecho (cm)",
+  "Cintura (cm)",
+  "Cadera (cm)",
+  "Confianza (%)",
+];
 
 const estado = {
   usuario: null,
@@ -49,6 +61,70 @@ function fijarMensaje(selector, texto = "", tipo = "") {
 
 const formatearMedida = (valor) => num.format(Number(valor));
 const formatearFecha = (valor) => fecha.format(new Date(valor));
+
+function formatearNumeroCsv(valor) {
+  if (valor === null || valor === undefined || valor === "") return "";
+  return num.format(Number(valor));
+}
+
+function nombreArchivoCsv() {
+  const hoy = new Date();
+  const y = hoy.getFullYear();
+  const m = String(hoy.getMonth() + 1).padStart(2, "0");
+  const d = String(hoy.getDate()).padStart(2, "0");
+  return `fitmirror-historial-${y}-${m}-${d}.csv`;
+}
+
+function escaparCsv(valor) {
+  let texto = valor === null || valor === undefined ? "" : String(valor);
+  if (/^[=+\-@\t\r]/.test(texto)) texto = "'" + texto;
+  if (/[;"\n\r,]/.test(texto)) {
+    texto = `"${texto.replace(/"/g, '""')}"`;
+  }
+  return texto;
+}
+
+function filaCsv(valores) {
+  return valores.map(escaparCsv).join(";");
+}
+
+function construirCsvHistorial(recomendaciones) {
+  const filas = recomendaciones.map((r) =>
+    filaCsv([
+      r.creado_en ?? "",
+      r.tienda?.nombre ?? "",
+      r.tienda?.sector ?? "",
+      r.talla ?? "",
+      AJUSTES[r.ajuste] || r.ajuste || "",
+      formatearNumeroCsv(r.altura_cm),
+      formatearNumeroCsv(r.pecho_cm),
+      formatearNumeroCsv(r.cintura_cm),
+      formatearNumeroCsv(r.cadera_cm),
+      Math.round(Number(r.confianza) * 100),
+    ])
+  );
+  return "\uFEFF" + [filaCsv(CSV_CABECERAS), ...filas].join("\n");
+}
+
+function descargarCsv(contenido, nombreArchivo) {
+  const blob = new Blob([contenido], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombreArchivo;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  URL.revokeObjectURL(url);
+}
+
+function actualizarEstadoExportacion() {
+  const boton = $("#btn-exportar-csv");
+  if (!boton) return;
+  const hayUsuario = Boolean(estado.usuario && estado.usuario.id);
+  const hayFilas = Array.isArray(estado.recomendaciones) && estado.recomendaciones.length > 0;
+  boton.disabled = !(hayUsuario && hayFilas);
+}
 
 /* ------------------------------ Navegación ------------------------------ */
 const nav = $("#nav-principal");
@@ -336,6 +412,7 @@ async function cargarHistorial() {
     );
   } catch (err) {
     fijarMensaje("#mensaje-historial", "No se pudo cargar el historial: " + err.message, "error");
+    actualizarEstadoExportacion();
   }
 }
 
@@ -343,6 +420,7 @@ function pintarHistorial() {
   const cuerpo = $("#tabla-historial");
   if (!estado.recomendaciones.length) {
     cuerpo.innerHTML = `<tr><td colspan="7" class="vacio">Aún no hay recomendaciones. Crea tu perfil y pide tu primera talla.</td></tr>`;
+    actualizarEstadoExportacion();
     return;
   }
   cuerpo.innerHTML = estado.recomendaciones
@@ -358,9 +436,55 @@ function pintarHistorial() {
       </tr>`
     )
     .join("");
+  actualizarEstadoExportacion();
 }
 
 $("#btn-recargar-historial").addEventListener("click", cargarHistorial);
+
+async function exportarHistorialCsv() {
+  const botonExportar = $("#btn-exportar-csv");
+  const botonRecargar = $("#btn-recargar-historial");
+
+  if (!estado.usuario || !estado.usuario.id) {
+    fijarMensaje("#mensaje-historial", "Crea tu perfil para poder exportar el historial.", "error");
+    actualizarEstadoExportacion();
+    return;
+  }
+  if (!estado.recomendaciones.length) {
+    fijarMensaje("#mensaje-historial", "No hay recomendaciones para exportar.", "error");
+    actualizarEstadoExportacion();
+    return;
+  }
+
+  if (botonExportar) botonExportar.disabled = true;
+  if (botonRecargar) botonRecargar.disabled = true;
+  fijarMensaje("#mensaje-historial", "Preparando exportación...");
+
+  try {
+    estado.recomendaciones = await api(`/usuarios/${estado.usuario.id}/recomendaciones?limite=200`);
+    pintarHistorial();
+
+    if (!estado.recomendaciones.length) {
+      fijarMensaje("#mensaje-historial", "No hay recomendaciones para exportar.", "error");
+      return;
+    }
+
+    const contenido = construirCsvHistorial(estado.recomendaciones);
+    descargarCsv(contenido, nombreArchivoCsv());
+    fijarMensaje(
+      "#mensaje-historial",
+      `Historial descargado (${estado.recomendaciones.length} filas).`,
+      "ok"
+    );
+  } catch (err) {
+    fijarMensaje("#mensaje-historial", "No se pudo exportar el historial: " + err.message, "error");
+  } finally {
+    if (botonRecargar) botonRecargar.disabled = false;
+    actualizarEstadoExportacion();
+  }
+}
+
+$("#btn-exportar-csv").addEventListener("click", exportarHistorialCsv);
 
 $("#tabla-historial").addEventListener("click", async (evento) => {
   const boton = evento.target.closest("button[data-accion='borrar-recomendacion']");
@@ -529,9 +653,11 @@ async function iniciar() {
   iniciarNavegacion();
   actualizarChipUsuario();
   actualizarEstadoPerfil();
+  actualizarEstadoExportacion();
   cargarFaq();
   await cargarTiendas();
   await iniciarUsuario();
+  actualizarEstadoExportacion();
 }
 
 iniciar();
