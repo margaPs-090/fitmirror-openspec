@@ -7,7 +7,7 @@ La aplicación incluye:
 - **Web de presentación** con la marca, el eslogan, la propuesta de valor y un **recomendador de tallas**.
 - **Perfil de medidas** por usuario (altura, pecho, cintura y cadera), guardado en PostgreSQL.
 - **Recomendación por tienda** usando la tabla de tallas de cada marca y el ajuste preferido (ajustado, regular u holgado).
-- **Historial de recomendaciones** por usuario.
+- **Historial de recomendaciones** por usuario, con exportación a CSV.
 - **API REST** con un **CRUD completo de tiendas cliente** y endpoints de perfiles y recomendaciones.
 - **Base de datos relacional** PostgreSQL con esquema y datos de ejemplo.
 - Todo contenedorizado: se levanta con un solo comando.
@@ -85,7 +85,7 @@ Si el puerto 8080 u 8000 están ocupados, cambia `FRONTEND_PORT` o `BACKEND_PORT
 1. Entra en **Mi perfil** e introduce tu nombre, email y medidas. El email identifica el perfil en el navegador; no hay contraseña ni autenticación.
 2. Ve a **Recomendador**, elige una tienda y el ajuste, o pulsa **Recomendar en todas**.
 3. Consulta el resultado: talla recomendada, tienda, ajuste y confianza.
-4. Revisa el **Historial** para ver todas tus recomendaciones guardadas.
+4. Revisa el **Historial** para ver todas tus recomendaciones guardadas y, si lo necesitas, descárgalo en CSV.
 5. En **Tiendas** puedes mantener el CRUD de tiendas cliente que integran FitMirror AI.
 
 ## Modelo de datos

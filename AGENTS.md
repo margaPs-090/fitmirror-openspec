@@ -1,6 +1,6 @@
 # AGENTS.md
 
-FitMirror AI — demo app for a fictional class client: FastAPI + PostgreSQL + static HTML/CSS/JS behind Nginx, run entirely with Docker Compose. There is no frontend build step or package manager, and no automated tests, lint, or typecheck.
+FitMirror AI — demo app: FastAPI + PostgreSQL + static HTML/CSS/JS behind Nginx, run entirely with Docker Compose. There is no frontend build step or package manager, and no automated tests, lint, or typecheck.
 
 ## Objetivos
 - Recomendar la talla que mejor queda en cada tienda según las medidas del usuario.
